@@ -1,3 +1,9 @@
+let humanScore = 0;
+let computerScore = 0;
+let gameFinished = false;
+
+// --- PLAYING THE GAME RELATED ---
+
 // Write a function that randomly returns rock paper or scissors
 const getComputerChoice = () => {
   // GET random number between 0 1 or 2
@@ -24,15 +30,24 @@ const getComputerChoice = () => {
   return randomChoice;
 };
 
+const humanScoreSpan = document.querySelector("#human-score");
+const computerScoreSpan = document.querySelector("#computer-score");
+const messageDisplay = document.querySelector("#message");
+
 // Takes in human and computerChoice to play one round
 const playRound = (e) => {
+  // If one party hits 5, disallow anymore scoring. Allow a way to reset.
+  if (gameFinished) {
+    messageDisplay.textContent = "No more choices allowed! Game is over!";
+    return;
+  }
+
   const humanChoice = e.target.id;
   const computerChoice = getComputerChoice();
 
   // If ===, tied.
   if (humanChoice === computerChoice) {
-    console.log("Tie! Both selected " + computerChoice);
-    displayScore(humanScore, computerScore);
+    messageDisplay.textContent = "Tie! Both selected " + computerChoice;
     return;
   }
 
@@ -67,24 +82,38 @@ const playRound = (e) => {
   // Increment the winner's score
   if (humanWon) {
     humanScore += 1;
-    console.log(
-      `Human won! Human chose ${humanChoice}, computer chose ${computerChoice}`,
-    );
+    messageDisplay.textContent = `Human won! Human chose ${humanChoice}, computer chose ${computerChoice}`;
   } else {
     computerScore += 1;
-    console.log(
-      `Computer won! Human chose ${humanChoice}, computer chose ${computerChoice}`,
-    );
+    messageDisplay.textContent = `Computer won! Human chose ${humanChoice}, computer chose ${computerChoice}`;
   }
-  displayScore(humanScore, computerScore);
-};
 
-const displayScore = (humanScore, computerScore) => {
-  console.log(`Human: ${humanScore} --- ${computerScore} :Computer`);
-};
+  if (humanScore === 5) {
+    messageDisplay.textContent = `Human won the game!`;
+    gameFinished = true;
+  } else if (computerScore === 5) {
+    messageDisplay.textContent = "Computer won the game!";
+    gameFinished = true;
+  }
 
-let humanScore = 0;
-let computerScore = 0;
+  // Update scores at the end when there is a change. Note we don't need to update scores when there is a tie.
+  updateScores();
+};
 
 const playerChoiceCatcher = document.querySelector("#player-choice-catcher");
 playerChoiceCatcher.addEventListener("click", playRound);
+
+// --- DISPLAYING SCORES RELATED ---
+const updateScores = () => {
+  humanScoreSpan.textContent = humanScore;
+  computerScoreSpan.textContent = computerScore;
+};
+
+// When a round happens, we get the result
+// If human wins,
+// Update the span text containing the human's score
+// Display "Human won" and the choices in the message to display
+
+// If computer wins,
+// Update the span text containing the computer's score
+// Display "Computer won" and the choices in the message to display
